@@ -127,12 +127,6 @@ $("entries").addEventListener("click",async(ev)=>{
   if(btn.dataset.act==="edit"){openForm(entry);}
   if(btn.dataset.act==="delete"){if(confirm(`Delete ${entry.service}?`)){entries=entries.filter(e=>e.id!==entry.id);revealed.delete(entry.id);await save();render();toast("Entry deleted");}}
 });
-$("changeForm").addEventListener("submit",async(ev)=>{
-  ev.preventDefault();
-  const next = $("newMaster").value.trim();
-  if(next.length<4){$("changeMsg").textContent="Use at least 4 characters.";return;}
-  masterPassword=next;await save();$("newMaster").value="";$("changeMsg").textContent="Master password changed in this browser.";
-});
 
 (async function init(){
   if(!localStorage.getItem(STORAGE_KEY)){
