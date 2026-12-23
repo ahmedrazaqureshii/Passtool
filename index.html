@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passtool Demo, browser only password vault</title>
+<meta name="description" content="Passtool live demo. Fake sample entries only. Entries stay in your browser, encrypted locally, nothing is saved on a server.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">P</span><div><strong>Passtool</strong><small>Browser only password vault</small></div></div>
+  <span class="demo-badge">DEMO</span>
+</header>
+
+<div class="warning" role="alert">
+  <strong>Demo only. Do not enter your real passwords. Nothing is saved on our server.</strong>
+  <span>Entries stay in this browser only, encrypted locally. For real passwords, use a dedicated password manager.</span>
+</div>
+
+<main class="wrap">
+  <section id="lockScreen" class="card lock-card" hidden>
+    <h1>Vault locked</h1>
+    <p>Enter your demo master password to unlock. It never leaves this browser.</p>
+    <p class="hint">First time demo password is <code>demo1234</code>. You can change it after unlock.</p>
+    <form id="unlockForm">
+      <label>Demo master password<input id="unlockPassword" type="password" autocomplete="current-password" required placeholder="demo1234"></label>
+      <button class="primary" type="submit">Unlock demo</button>
+      <p id="unlockError" class="error" role="alert"></p>
+    </form>
+    <button id="resetFromLock" class="ghost" type="button">Reset demo to fake samples</button>
+  </section>
+
+  <section id="vaultScreen" hidden>
+    <div class="hero card">
+      <div>
+        <h1>Your demo vault</h1>
+        <p><span id="countText">0 entries</span> · encrypted in this browser · no server storage</p>
+      </div>
+      <div class="hero-actions">
+        <button id="addBtn" class="primary" type="button">+ Add entry</button>
+        <button id="lockBtn" class="secondary" type="button">Lock</button>
+        <button id="resetBtn" class="ghost" type="button">Reset demo</button>
+      </div>
+    </div>
+
+    <div class="toolbar card">
+      <label class="search">Search<input id="searchInput" type="search" placeholder="Search service, username, category"></label>
+      <label>Category
+        <select id="categoryFilter"><option value="">All categories</option></select>
+      </label>
+      <label class="check"><input id="favOnly" type="checkbox"> Favorites only</label>
+    </div>
+
+    <form id="entryForm" class="card form-card" hidden>
+      <h2 id="formTitle">Add entry</h2>
+      <input id="entryId" type="hidden">
+      <div class="grid">
+        <label>Service<input id="serviceInput" required placeholder="Fake Mail"></label>
+        <label>Username<input id="usernameInput" required placeholder="demo.user"></label>
+        <label>Password<input id="passwordInput" type="text" required placeholder="demo-password-123"></label>
+        <label>Category<input id="categoryInput" placeholder="Email"></label>
+      </div>
+      <label>Notes<textarea id="notesInput" rows="2" placeholder="Demo note only"></textarea></label>
+      <label class="check"><input id="favoriteInput" type="checkbox"> Favorite</label>
+      <div class="row">
+        <button class="primary" type="submit">Save entry</button>
+        <button id="cancelForm" class="ghost" type="button">Cancel</button>
+      </div>
+    </form>
+
+    <div id="entries" class="entries" aria-live="polite"></div>
+    <p id="emptyText" class="empty card" hidden>No entries match. Add one, or reset the demo to bring back fake samples.</p>
+
+    <section class="card change-card">
+      <h2>Change demo master password</h2>
+      <form id="changeForm" class="row wrap-row">
+        <label>New demo password<input id="newMaster" type="password" minlength="4" placeholder="New demo password"></label>
+        <button class="secondary" type="submit">Change password</button>
+        <span id="changeMsg" class="ok"></span>
+      </form>
+    </section>
+  </section>
+</main>
+
+<footer>Passtool demo by Ahmed Raza Qureshi · Fake data only · No server, no database, no analytics on entries</footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
