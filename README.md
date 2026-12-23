@@ -1,49 +1,43 @@
-# Passtool (Live Demo)
+# Passtool
 
-A simple password saving tool I built. This public version is a live demo anyone can open and use, with fake sample entries only. No login needed.
+A simple password saving tool I built. Anyone can open it, create a master password, and save their own entries in their browser.
 
-Live demo link: coming after Vercel deploy
+Live link: coming after Vercel deploy
 
-Demo only. Do not enter your real passwords. Nothing is saved on our server.
+Passwords stay in your browser only.
 
-## What you can do in the demo
+## What you can do
 
-- See fake sample entries, passwords shown as dots
-- Add, edit and delete entries
-- Search entries
-- Reveal and copy a password
-- Mark favorites, they stay on top
-- Lock and unlock with a demo master password
-- Reset demo button brings back the fake samples
+- Create your vault with your own master password
+- Start with an empty vault and add your own entries
+- Add, edit, and delete entries
+- Search by service, username, or category
+- Mark favorites
+- Reveal or copy a password
+- Lock and unlock with your master password
+- Change your master password
 
-## Security design, in plain words
+## How it works
 
-- Entries stay only in your own browser local storage.
-- Entries are encrypted in your browser before saving, using Web Crypto AES-GCM with a key made from your demo master password.
-- Your master password and your entries are never sent to any server.
-- There is no database behind this demo and no analytics on entries.
-- Locking clears the decrypted entries from memory.
+- Entries are encrypted in your browser before saving, using Web Crypto AES-GCM with a key made from your master password.
+- The master password never leaves your browser.
+- Entries stay in your browser local storage, encrypted.
+- Locking clears decrypted entries from memory and from the page.
 
-Honest note: this demo is for learning and portfolio proof. For real passwords, especially bank and main email, use a dedicated password manager.
+## Tech
 
-## Tech stack
+- HTML, CSS, and vanilla JavaScript
+- Web Crypto API, PBKDF2 and AES-GCM
+- Browser local storage
+- Vercel static hosting
 
-- Web app, HTML, CSS and JavaScript
-- Web Crypto API for local encryption
-- Browser local storage, no backend
-- Deployed on Vercel
-
-## Run it locally
+## Run locally
 
 1. Clone this repo.
-2. Open the project folder.
-3. Serve it with any static server, for example: npx serve .
-4. Open the local link in your browser. Fake samples load automatically.
+2. Open the folder.
+3. Run a simple static server, for example `python3 -m http.server 8000`.
+4. Open the local link in your browser and create your vault.
 
-## Screenshots
+## Screenshot
 
-Screenshot coming soon, fake entries only.
-
-## License
-
-Personal project. All rights reserved.
+Screenshot coming soon.

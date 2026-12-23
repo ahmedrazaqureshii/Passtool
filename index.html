@@ -3,44 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Passtool Demo, browser only password vault</title>
-<meta name="description" content="Passtool live demo. Fake sample entries only. Entries stay in your browser, encrypted locally, nothing is saved on a server.">
+<title>Passtool, browser only password vault</title>
+<meta name="description" content="Passtool is a simple password vault. Passwords stay in your browser only, encrypted locally.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><span class="logo" aria-hidden="true">P</span><div><strong>Passtool</strong><small>Browser only password vault</small></div></div>
-  <span class="demo-badge">DEMO</span>
 </header>
 
-<div class="warning" role="alert">
-  <strong>Demo only. Do not enter your real passwords. Nothing is saved on our server.</strong>
-  <span>Entries stay in this browser only, encrypted locally. For real passwords, use a dedicated password manager.</span>
-</div>
-
 <main class="wrap">
+  <section id="setupScreen" class="card lock-card" hidden>
+    <h1>Create your vault</h1>
+    <p>Set a master password. You will use it to unlock Passtool in this browser.</p>
+    <p class="safety">Passwords stay in your browser only.</p>
+    <form id="setupForm">
+      <label>Master password<input id="setupPassword" type="password" autocomplete="new-password" minlength="4" required placeholder="Create a master password"></label>
+      <label>Confirm master password<input id="setupConfirm" type="password" autocomplete="new-password" minlength="4" required placeholder="Type it again"></label>
+      <button class="primary" type="submit">Create vault</button>
+      <p id="setupError" class="error" role="alert"></p>
+    </form>
+  </section>
+
   <section id="lockScreen" class="card lock-card" hidden>
     <h1>Vault locked</h1>
-    <p>Enter your demo master password to unlock. It never leaves this browser.</p>
-    <p class="hint">First time demo password is <code>demo1234</code>. You can change it after unlock.</p>
+    <p>Enter your master password to unlock. It never leaves this browser.</p>
+    <p class="safety">Passwords stay in your browser only.</p>
     <form id="unlockForm">
-      <label>Demo master password<input id="unlockPassword" type="password" autocomplete="current-password" required placeholder="demo1234"></label>
-      <button class="primary" type="submit">Unlock demo</button>
+      <label>Master password<input id="unlockPassword" type="password" autocomplete="current-password" required placeholder="Your master password"></label>
+      <button class="primary" type="submit">Unlock</button>
       <p id="unlockError" class="error" role="alert"></p>
     </form>
-    <button id="resetFromLock" class="ghost" type="button">Reset demo to fake samples</button>
   </section>
 
   <section id="vaultScreen" hidden>
     <div class="hero card">
       <div>
-        <h1>Your demo vault</h1>
-        <p><span id="countText">0 entries</span> · encrypted in this browser · no server storage</p>
+        <h1>Your vault</h1>
+        <p><span id="countText">0 entries</span> · encrypted in this browser</p>
+        <p class="safety">Passwords stay in your browser only.</p>
       </div>
       <div class="hero-actions">
         <button id="addBtn" class="primary" type="button">+ Add entry</button>
         <button id="lockBtn" class="secondary" type="button">Lock</button>
-        <button id="resetBtn" class="ghost" type="button">Reset demo</button>
       </div>
     </div>
 
@@ -56,12 +61,12 @@
       <h2 id="formTitle">Add entry</h2>
       <input id="entryId" type="hidden">
       <div class="grid">
-        <label>Service<input id="serviceInput" required placeholder="Fake Mail"></label>
-        <label>Username<input id="usernameInput" required placeholder="demo.user"></label>
-        <label>Password<input id="passwordInput" type="text" required placeholder="demo-password-123"></label>
+        <label>Service<input id="serviceInput" required placeholder="Service name"></label>
+        <label>Username<input id="usernameInput" required placeholder="Username or email"></label>
+        <label>Password<input id="passwordInput" type="text" required placeholder="Password"></label>
         <label>Category<input id="categoryInput" placeholder="Email"></label>
       </div>
-      <label>Notes<textarea id="notesInput" rows="2" placeholder="Demo note only"></textarea></label>
+      <label>Notes<textarea id="notesInput" rows="2" placeholder="Optional note"></textarea></label>
       <label class="check"><input id="favoriteInput" type="checkbox"> Favorite</label>
       <div class="row">
         <button class="primary" type="submit">Save entry</button>
@@ -70,12 +75,12 @@
     </form>
 
     <div id="entries" class="entries" aria-live="polite"></div>
-    <p id="emptyText" class="empty card" hidden>No entries match. Add one, or reset the demo to bring back fake samples.</p>
+    <p id="emptyText" class="empty card" hidden>Your vault is empty. Add your first entry.</p>
 
     <section class="card change-card">
-      <h2>Change demo master password</h2>
+      <h2>Change master password</h2>
       <form id="changeForm" class="row wrap-row">
-        <label>New demo password<input id="newMaster" type="password" minlength="4" placeholder="New demo password"></label>
+        <label>New master password<input id="newMaster" type="password" minlength="4" placeholder="New master password"></label>
         <button class="secondary" type="submit">Change password</button>
         <span id="changeMsg" class="ok"></span>
       </form>
@@ -83,7 +88,7 @@
   </section>
 </main>
 
-<footer>Passtool demo by Ahmed Raza Qureshi · Fake data only · No server, no database, no analytics on entries</footer>
+<footer>Passtool by Ahmed Raza Qureshi · Passwords stay in your browser only.</footer>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="app.js"></script>
 </body>

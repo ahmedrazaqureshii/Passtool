@@ -1,12 +1,5 @@
 "use strict";
-const STORAGE_KEY = "passtool-demo-vault-v1";
-const DEMO_MASTER = "demo1234";
-const FAKE_ENTRIES = [
-  {id:"fake-1",service:"Fake Mail",username:"demo.user",password:"demo-password-123",category:"Email",notes:"Fake sample entry only.",favorite:true},
-  {id:"fake-2",service:"Fake Bank",username:"demo.saver",password:"demo-bank-456",category:"Finance",notes:"Never use a real bank password in a demo.",favorite:false},
-  {id:"fake-3",service:"Fake Social",username:"demo.friend",password:"demo-social-789",category:"Social",notes:"Fake sample entry only.",favorite:false},
-  {id:"fake-4",service:"Fake Shop",username:"demo.buyer",password:"demo-shop-321",category:"Shopping",notes:"Fake sample entry only.",favorite:false}
-];
+const STORAGE_KEY = "passtool-vault-v1";
 let entries = [];
 let masterPassword = "";
 let revealed = new Set();
@@ -36,9 +29,9 @@ async function save(){
   const record = await encryptVault(masterPassword,entries);
   localStorage.setItem(STORAGE_KEY,JSON.stringify(record));
 }
-async function seed(password){
+async function createVault(password){
   masterPassword = password;
-  entries = structuredClone(FAKE_ENTRIES);
+  entries = [];
   revealed.clear();
   await save();
 }
@@ -58,6 +51,7 @@ function render(){
   }).sort((a,b)=>(b.favorite-a.favorite)||a.service.localeCompare(b.service));
   $("countText").textContent = `${entries.length} ${entries.length===1?"entry":"entries"}`;
   $("emptyText").hidden = list.length !== 0;
+  $("emptyText").textContent = entries.length===0 ? "Your vault is empty. Add your first entry." : "No entries match your search.";
   $("entries").innerHTML = list.map(e=>`
     <article class="entry">
       <div class="entry-head"><div><h3>${e.favorite?'<span class="fav">★</span> ':""}${escapeHtml(e.service)}</h3><p class="meta">${escapeHtml(e.username)}</p></div><span class="pill">${escapeHtml(e.category||"General")}</span></div>
@@ -72,17 +66,12 @@ function render(){
       </div>
     </article>`).join("");
 }
-function showVault(){$("lockScreen").hidden=true;$("vaultScreen").hidden=false;render();}
+function showVault(){$("setupScreen").hidden=true;$("lockScreen").hidden=true;$("vaultScreen").hidden=false;render();}
+function showSetup(){$("vaultScreen").hidden=true;$("lockScreen").hidden=true;$("setupScreen").hidden=false;}
 function lock(){
   entries=[];masterPassword="";revealed.clear();
-  $("entries").innerHTML="";$("vaultScreen").hidden=true;$("lockScreen").hidden=false;
+  $("entries").innerHTML="";$("vaultScreen").hidden=true;$("setupScreen").hidden=true;$("lockScreen").hidden=false;
   $("unlockPassword").value="";$("unlockError").textContent="";
-}
-async function resetDemo(){
-  if(!confirm("Reset demo? This clears entries in this browser and restores fake samples.")) return;
-  localStorage.removeItem(STORAGE_KEY);
-  await seed(DEMO_MASTER);
-  showVault();toast("Demo reset. Fake samples restored.");
 }
 function openForm(entry){
   $("entryForm").hidden=false;
@@ -97,25 +86,33 @@ function openForm(entry){
   $("serviceInput").focus();
 }
 
+$("setupForm").addEventListener("submit",async(ev)=>{
+  ev.preventDefault();
+  const password = $("setupPassword").value;
+  const confirmPassword = $("setupConfirm").value;
+  if(password.length<4){$("setupError").textContent="Use at least 4 characters.";return;}
+  if(password!==confirmPassword){$("setupError").textContent="Passwords do not match.";return;}
+  await createVault(password);
+  $("setupPassword").value="";$("setupConfirm").value="";$("setupError").textContent="";
+  showVault();toast("Vault created");
+});
 $("unlockForm").addEventListener("submit",async(ev)=>{
   ev.preventDefault();
   const password = $("unlockPassword").value;
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if(!raw){await seed(password);}
-    else{entries = await decryptVault(password,JSON.parse(raw));masterPassword=password;}
-    $("unlockError").textContent="";showVault();toast("Demo unlocked");
-  }catch{entries=[];masterPassword="";$("unlockError").textContent="Wrong demo master password. Try demo1234, or reset the demo.";}
+    if(!raw){showSetup();return;}
+    entries = await decryptVault(password,JSON.parse(raw));masterPassword=password;
+    $("unlockError").textContent="";showVault();toast("Vault unlocked");
+  }catch{entries=[];masterPassword="";$("unlockError").textContent="Wrong master password.";}
 });
 $("lockBtn").addEventListener("click",()=>{lock();toast("Vault locked");});
-$("resetBtn").addEventListener("click",resetDemo);
-$("resetFromLock").addEventListener("click",resetDemo);
 $("addBtn").addEventListener("click",()=>openForm(null));
 $("cancelForm").addEventListener("click",()=>$("entryForm").hidden=true);
 ["searchInput","categoryFilter","favOnly"].forEach(id=>$(id).addEventListener("input",render));
 $("entryForm").addEventListener("submit",async(ev)=>{
   ev.preventDefault();
-  const id = $("entryId").value || `demo-${Date.now()}`;
+  const id = $("entryId").value || `entry-${Date.now()}`;
   const entry = {id,service:$("serviceInput").value.trim(),username:$("usernameInput").value.trim(),password:$("passwordInput").value,category:$("categoryInput").value.trim()||"General",notes:$("notesInput").value.trim(),favorite:$("favoriteInput").checked};
   const i = entries.findIndex(e=>e.id===id);
   if(i>=0) entries[i]=entry; else entries.push(entry);
@@ -128,19 +125,18 @@ $("entries").addEventListener("click",async(ev)=>{
   if(btn.dataset.act==="copy"){try{await navigator.clipboard.writeText(entry.password);toast("Password copied");}catch{toast("Copy blocked by browser");}}
   if(btn.dataset.act==="fav"){entry.favorite=!entry.favorite;await save();render();}
   if(btn.dataset.act==="edit"){openForm(entry);}
-  if(btn.dataset.act==="delete"){if(confirm(`Delete ${entry.service} from this demo?`)){entries=entries.filter(e=>e.id!==entry.id);revealed.delete(entry.id);await save();render();toast("Entry deleted");}}
+  if(btn.dataset.act==="delete"){if(confirm(`Delete ${entry.service}?`)){entries=entries.filter(e=>e.id!==entry.id);revealed.delete(entry.id);await save();render();toast("Entry deleted");}}
 });
 $("changeForm").addEventListener("submit",async(ev)=>{
   ev.preventDefault();
   const next = $("newMaster").value.trim();
   if(next.length<4){$("changeMsg").textContent="Use at least 4 characters.";return;}
-  masterPassword=next;await save();$("newMaster").value="";$("changeMsg").textContent="Demo master password changed in this browser.";
+  masterPassword=next;await save();$("newMaster").value="";$("changeMsg").textContent="Master password changed in this browser.";
 });
 
 (async function init(){
   if(!localStorage.getItem(STORAGE_KEY)){
-    await seed(DEMO_MASTER);
-    showVault();
+    showSetup();
   }else{
     lock();
   }
